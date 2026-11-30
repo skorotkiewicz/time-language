@@ -142,7 +142,7 @@ export function ScriptKey({ onTry }) {
         <p>Read left to right. Spaces separate words, and digits and punctuation keep their usual forms.</p>
       </div>
       <h2 class="key-heading">Time signs</h2>
-      <p class="key-description">A dotted ring at the beginning of a clause tells you when it happens. The present sign is optional.</p>
+      <p class="key-description">A dotted ring at the beginning of a clause tells you when it happens. In this script, the dots always go to the right of the ring. The present sign is optional.</p>
       <div class="time-signs">
         {timeSigns.map(({ word, label, dots }) => (
           <button type="button" class="time-sign" key={word} onClick={() => onTry(word + ' mi tek.', 'to-english')} title="Translate a sentence with this sign">

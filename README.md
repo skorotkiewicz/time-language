@@ -14,7 +14,7 @@ Read from left to right with spaces between words. The script uses an original g
 | Present | `enu` | 2 | `enu mi tek.` · I write. |
 | Future | `avi` | 3 | `avi mi tek.` · I will write. |
 
-The present marker is optional. The translator leaves it out when translating English into Time Language.
+The dots sit on the right of the ring. Their count marks tense. The present marker is optional. The translator leaves it out when translating English into Time Language.
 
 ## Compose a sentence
 
@@ -36,6 +36,6 @@ The translator covers this grammar and the built-in lexicon. It returns an error
 
 ## Where the dots came from
 
-The two reference images show repeated circles, ticks, and other geometric shapes, with dots both inside and beside them. Cisco's in-story decipherment in “The Flash Reborn” yields a line of English. Sherloque reads another line in “What's Past Is Prologue.” The available references give too few reliable symbol-to-text pairs for a verified glyph key. A fan discussion suggested that dots might mark tense. The one-, two-, and three-dot assignments in this app are original. [The Flash Reborn transcript](https://www.springfieldspringfield.co.uk/view_episode_scripts.php?episode=s04e01&tv-show=the-flash-2014) · [What's Past Is Prologue recap](https://comicbook.com/dc/news/the-flash-episode-100-whats-past-is-prologue-ending-thawne-nora/) · [Fan discussion](https://www.reddit.com/r/FlashTV/comments/bqf2ra/speed_force_runes_language/)
+The two reference images show repeated circles, ticks, and other geometric shapes, with dots both inside and beside them. Cisco's in-story decipherment in “The Flash Reborn” yields a line of English. Sherloque reads another line in “What's Past Is Prologue.” The available references give too few reliable symbol-to-text pairs for a verified glyph key. A dot stack between two shapes could separate them or belong to one of them. The screenshots alone leave that question open. A fan discussion suggested that dots might mark tense. The one-, two-, and three-dot assignments in this app are original. [The Flash Reborn transcript](https://www.springfieldspringfield.co.uk/view_episode_scripts.php?episode=s04e01&tv-show=the-flash-2014) · [What's Past Is Prologue recap](https://comicbook.com/dc/news/the-flash-episode-100-whats-past-is-prologue-ending-thawne-nora/) · [Fan discussion](https://www.reddit.com/r/FlashTV/comments/bqf2ra/speed_force_runes_language/)
 
 The script font can be rebuilt with `python scripts/build-script-font.py` using FontTools with WOFF2 support.
