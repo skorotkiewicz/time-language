@@ -62,3 +62,60 @@ test('flags unsupported English and invalid Time grammar', () => {
   }
   assert.deepEqual(translate('  ', 'to-time'), { text: '', issues: [] })
 })
+
+test('distinguishes questions about the subject from questions about the object', () => {
+  for (const [english, time] of [
+    ['Who saw the moon?', 'esh sir li muna sha?'],
+    ['Who did you see?', 'esh ti sir sha?'],
+    ['What changed?', 'esh zor ma?'],
+    ['Who is writing a word?', 'dur tek en sela sha?'],
+    ['Why will you not go?', 'avi ti na gan vei?'],
+  ]) {
+    assert.equal(translate(english, 'to-time').text, time, english)
+    assert.equal(translate(toScript(time), 'to-english').text, english, time)
+  }
+  assert.equal(translate("Didn't you hear me?", 'to-time').text, 'esh ti na lun mi ka?')
+  assert.equal(translate("Why won't you go?", 'to-time').text, 'avi ti na gan vei?')
+})
+
+test('recognizes names that share a spelling with grammatical words', () => {
+  for (const name of ['Ma', 'An', 'Avi']) {
+    const english = 'I see @' + name + '.'
+    const forward = translate(english, 'to-time')
+    assert.equal(translate(toScript(forward.text), 'to-english').text, english)
+  }
+})
+
+test('looks up English determiners and object pronouns', () => {
+  for (const [english, time] of [['a', 'en'], ['an', 'en'], ['me', 'mi'], ['her', 'se']]) {
+    assert.equal(translate(english, 'to-time').text, time)
+  }
+  assert.equal(translate('mi tan per en hora.', 'to-english').text, 'I wait for an hour.')
+})
+
+test('encodes each time marker as a different sign and reads explicit present', () => {
+  const signs = ['esh', 'enu', 'avi'].map(toScript)
+  assert.equal(new Set(signs).size, 3)
+  assert.ok(signs.every((sign) => sign.length === 1))
+  assert.equal(translate(toScript('enu mi tek.'), 'to-english').text, 'I write.')
+})
+
+test('keeps homographic names letter-by-letter and leaves numbers readable', () => {
+  const name = toScript('za avi')
+  assert.equal(name.length, 'za avi'.length)
+  assert.equal(fromScript(name), 'za avi')
+  assert.equal(translate('12.5', 'to-time').text, '12.5')
+  assert.equal(translate('12.5', 'to-english').text, '12.5')
+})
+
+test('all examples and lesson phrases can be opened in the translator', async () => {
+  const { examples, lessons } = await import('../src/content.js')
+  for (const example of examples) {
+    assert.ok(translate(example, 'to-time').text, example)
+  }
+  for (const lesson of lessons) {
+    for (const [time, english] of lesson.examples) {
+      assert.equal(translate(toScript(time), 'to-english').text.toLowerCase(), english.toLowerCase(), time)
+    }
+  }
+})

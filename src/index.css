@@ -59,6 +59,5 @@ h1, h2, h3, p { margin: 0; }
   border: 0;
 }
 
-.script, .time-input { font-family: 'Time Script', inherit; }
 .script { font-family: 'Time Script', Georgia, serif; font-weight: normal; }
 .time-input { font-family: 'Time Script', system-ui, sans-serif; }

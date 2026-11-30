@@ -42,7 +42,7 @@ export const lessons = [
     intro: 'Put na before the verb to negate a clause. If you also use dur, put na first. End a yes/no question with ka.',
     notes: [
       'Use ma for “what,” kai for “where,” korae for “when,” sai for “how,” and vei for “why.” Put the question word at the end in place of ka.',
-      'sha means “who.” When it asks about the subject, leave the subject slot empty.',
+      'sha means “who.” When who or what asks about the subject, leave the subject slot empty.',
     ],
     examples: [['esh se na fen li toma.', 'She did not find the book.'], ['esh ti lun mi ka?', 'Did you hear me?'], ['ti dur gan kai?', 'Where are you going?']],
     quiz: { prompt: 'Which word ends a yes/no question?', choices: ['dur', 'ka', 'na'], answer: 1 },

@@ -84,7 +84,7 @@
   margin: 11px 0 13px;
   white-space: nowrap;
 }
-.hero-description { color: #e0d1df; font-size: 1.07rem; line-height: 1.55; max-width: 31rem; }
+.hero-description { color: #e0d1df; font-size: 1.07rem; line-height: 1.55; max-width: 27rem; }
 .primary-button {
   display: inline-flex;
   align-items: center;
@@ -342,7 +342,7 @@
   .hero h1 { font-size: clamp(2.3rem, 9.5vw, 3.3rem); white-space: normal; margin: 9px 0; }
   .hero-description { font-size: .97rem; }
   .hero-button { margin-top: 15px; }
-  .orbit { width: 468px; max-width: 138%; top: auto; bottom: -34px; right: 50%; transform: translateX(50%); }
+  .orbit { width: 468px; max-width: 138%; top: auto; bottom: -18px; right: 50%; transform: translateX(50%); }
   .orbit-caption { right: 12px; bottom: 9px; }
   .translator { margin-top: 22px; }
   .section-heading { align-items: flex-start; flex-direction: column; gap: 3px; margin-bottom: 10px; }

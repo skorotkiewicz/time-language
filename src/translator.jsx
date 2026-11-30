@@ -7,7 +7,7 @@ import { alphabet, timeSigns, toScript } from './script.js'
 const maxLength = 1000
 
 export function Script({ children, class: className = '' }) {
-  return <span class={'script ' + className} aria-label={children}>{toScript(children)}</span>
+  return <span class={'script ' + className} aria-hidden="true">{toScript(children)}</span>
 }
 
 function GlyphKeyboard({ onInsert }) {

@@ -10,11 +10,15 @@ const firstSign = 0xe020
 const signByWord = new Map(timeSigns.map(({ word }, i) => [word, String.fromCharCode(firstSign + i)]))
 const wordBySign = new Map(Array.from(signByWord, ([word, sign]) => [sign, word]))
 
+function encodeLetters(text) {
+  return text.replace(/[a-z]/g, (letter) =>
+    String.fromCharCode(firstLetter + alphabet.indexOf(letter)),
+  )
+}
+
 export function toScript(text) {
-  return text.replace(/[a-z]+/gi, (word) =>
-    signByWord.get(word) ?? word.replace(/[a-z]/g, (letter) =>
-      String.fromCharCode(firstLetter + alphabet.indexOf(letter)),
-    ),
+  return text.replace(/(\bza\s+)?([a-z]+)/gi, (segment, nameMarker, word) =>
+    (!nameMarker && signByWord.get(word)) || encodeLetters(segment),
   )
 }
 

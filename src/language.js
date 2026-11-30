@@ -113,7 +113,8 @@ function renderNoun(phrase, direction, object = false) {
   const descriptors = description.map((word) => word.english)
   const numeral = numbers.time.get(quantity)?.english ?? quantity
   let article = lookup(articleByTime, determiner) ?? timePronouns.get(determiner?.slice(0, -2))?.possessive
-  if (article === 'a' && /^[aeiou]/.test(numeral ?? descriptors[0] ?? entry.english)) article = 'an'
+  const firstWord = numeral ?? descriptors[0] ?? entry.english
+  if (article === 'a' && (/^[aeiou]/.test(firstWord) || firstWord === 'hour')) article = 'an'
   return join(article, numeral, ...descriptors, plural ? entry.plural : entry.english)
 }
 
@@ -127,14 +128,14 @@ function takeNoun(words, parse, object) {
   return null
 }
 
-function parseTail(words, direction, verb, question) {
+function parseTail(words, direction, verb, question, subjectGap) {
   const parse = readers[direction]
   const modifiers = []
-  let core = takeNoun(words, parse, true)
+  const core = takeNoun(words, parse, true)
   let rest = core?.rest ?? words
   const predicate = verb.time === 'sil' && !core && adjectives[direction].get(rest[0])
   if (predicate) rest = rest.slice(1)
-  if (['ma', 'sha'].includes(question) && core) return null
+  if (['ma', 'sha'].includes(question) && core && !subjectGap) return null
   if (verb.time === 'sil' && !core && !predicate && !rest.length && !question) return null
 
   while (rest.length) {
@@ -172,7 +173,7 @@ function doForm(subject, tense) {
   return tense === 'past' ? 'did' : subject.third ? 'does' : 'do'
 }
 
-function parseEnglishVerb(words, subject, front, question) {
+function parseEnglishVerb(words, subject, front, question, subjectGap = false) {
   let [head, ...tail] = front ? [front, ...words] : words
   let tense = 'present'
   let negative = false
@@ -206,8 +207,8 @@ function parseEnglishVerb(words, subject, front, question) {
     verb = match.verb
   }
 
-  const complement = parseTail(tail, 'english', verb, question)
-  return complement && { tense, negative, ongoing, subject, verb, complement, question }
+  const complement = parseTail(tail, 'english', verb, question, subjectGap)
+  return complement && { tense, negative, ongoing, subject: subjectGap ? null : subject, verb, complement, question }
 }
 
 function parseEnglishClause(words, punctuation) {
@@ -217,21 +218,19 @@ function parseEnglishClause(words, punctuation) {
   const possibleFront = phrase[0]
   const front = (possibleFront === 'will' || auxDo.has(possibleFront) || auxBe.has(possibleFront))
     ? possibleFront : null
-  const body = front ? phrase.slice(1) : phrase
+  const frontNegative = front && phrase[1] === 'not'
+  const body = front ? phrase.slice(frontNegative ? 2 : 1) : phrase
+  const verbWords = (start) => frontNegative ? ['not', ...body.slice(start)] : body.slice(start)
 
-  if (wh === 'sha' && !front) {
-    const clause = parseEnglishVerb(body, properName('who'), null, 'sha')
-    return clause && { ...clause, subject: null }
-  }
-  if (wh === 'sha' && front) {
-    const clause = parseEnglishVerb(body, properName('who'), front, 'sha')
-    if (clause) return { ...clause, subject: null }
+  if (['sha', 'ma'].includes(wh)) {
+    const clause = parseEnglishVerb(verbWords(0), properName(interrogative.english), front, wh, true)
+    if (clause) return clause
   }
   for (let i = 1; i <= body.length; i++) {
     const subject = parseEnglishNoun(body.slice(0, i))
     if (!subject) continue
     const question = wh ?? (front || punctuation === '?' ? 'ka' : null)
-    const clause = parseEnglishVerb(body.slice(i), subject, front, question)
+    const clause = parseEnglishVerb(verbWords(i), subject, front, question)
     if (clause) return clause
   }
   return null
@@ -239,11 +238,11 @@ function parseEnglishClause(words, punctuation) {
 
 function parseTimeClause(words, punctuation) {
   const time = lookup(tenseByWord, words[0])
-  const candidate = questions.time.get(words.at(-1))
+  const candidate = words.at(-2) !== 'za' && questions.time.get(words.at(-1))
   const question = candidate?.time ?? null
   if (punctuation === '?' && !question) return null
   const body = words.slice(time ? 1 : 0, question ? -1 : undefined)
-  const firstSubjectSize = question === 'sha' ? 0 : 1
+  const firstSubjectSize = ['sha', 'ma'].includes(question) ? 0 : 1
   const lastSubjectSize = body.length - 1
   for (let i = firstSubjectSize; i <= lastSubjectSize; i++) {
     const subject = i ? parseTimeNoun(body.slice(0, i)) : null
@@ -254,7 +253,7 @@ function parseTimeClause(words, punctuation) {
     const head = verbStart + Number(ongoing)
     const verb = verbByTime.get(body[head])
     if (!verb || (ongoing && verb.time === 'sil')) continue
-    const complement = parseTail(body.slice(head + 1), 'time', verb, question)
+    const complement = parseTail(body.slice(head + 1), 'time', verb, question, !subject)
     if (complement) return { tense: time ?? 'present', negative, ongoing, subject, verb, complement, question }
   }
   return null
@@ -270,9 +269,9 @@ function renderClause(clause, direction) {
     )
   }
 
-  const subjectWord = subject ? renderNoun(subject, direction) : 'who'
-  const agreement = subject ?? properName('who')
   const wh = question && question !== 'ka' && questions.time.get(question).english
+  const subjectWord = subject ? renderNoun(subject, direction) : wh
+  const agreement = subject ?? properName(wh)
   let auxiliary
   let verbWord
   if (tense === 'future') {
@@ -299,6 +298,13 @@ function parseFragment(words, source, punctuation) {
   const np = readers[source](words)
   if (np) return renderNoun(np, direction)
   if (words.length !== 1) return null
+  if (digit.test(words[0])) return words[0]
+  if (source === 'english') {
+    const article = lookup(articleByEnglish, words[0])
+    if (article) return article
+    const object = objects.get(words[0])
+    if (object) return object.time
+  }
   const entry = lexicon.find((word) => word[source].toLowerCase() === words[0])
   return entry?.[direction]
 }
@@ -312,7 +318,8 @@ function parseSentence(words, source, punctuation) {
   let start = 0
   let lastClause
   for (let end = 0; end <= words.length; end++) {
-    const connector = connectors.get(words[end])
+    const isName = source === 'time' && words[end - 1] === 'za'
+    const connector = !isName && connectors.get(words[end])
     if (!connector && end < words.length) continue
     const comma = connector && words[end - 1] === ','
     const part = words.slice(start, comma ? end - 1 : end)
