@@ -12,6 +12,12 @@ dist
 dist-ssr
 *.local
 
+# Notebooks generated locally
+/ml/time-language-lora*
+!/ml/time-language-lora.ipynb
+!/ml/*.zip
+/ml/data-3-0.6b
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
@@ -23,5 +29,4 @@ dist-ssr
 *.sln
 *.sw?
 
-ml
 __pycache__

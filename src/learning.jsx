@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks'
 import { lessons } from './content.js'
 import { Icon } from './icons.jsx'
 import { lexicon } from './lexicon.js'
-import { alphabet, fromScript, timeSigns } from './script.js'
+import { alphabet, digits, fromScript, numberWords, repeatMark, timeSigns } from './script.js'
 import { Script } from './translator.jsx'
 
 const progressKey = 'time-language-lessons-v1'
@@ -100,9 +100,11 @@ export function Lexicon({ onTry }) {
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('All')
   const needle = fromScript(query.trim()).toLowerCase()
+  const numeral = /^\d+$/.test(needle) ? numberWords[Number(needle)] : undefined
   const results = sortedWords.filter(({ time, english, type, plural, past, ongoing, third, object, possessive }) =>
     (filter === 'All' || type === filter) &&
-    [time, english, plural, past, ongoing, third, object, possessive].some((word) => word?.toLowerCase().includes(needle)),
+    (time === numeral ||
+      [time, english, plural, past, ongoing, third, object, possessive].some((word) => word?.toLowerCase().includes(needle))),
   )
 
   return (
@@ -139,7 +141,7 @@ export function ScriptKey({ onTry }) {
     <section class="study-page section" aria-labelledby="script-heading">
       <div class="page-heading">
         <h1 id="script-heading">Script key</h1>
-        <p>Read left to right. Spaces separate words, and digits and punctuation keep their usual forms.</p>
+        <p>Read left to right. Spaces separate words. Punctuation keeps its usual form.</p>
       </div>
       <h2 class="key-heading">Time signs</h2>
       <p class="key-description">A dotted ring at the beginning of a clause tells you when it happens. In this script, the dots always go to the right of the ring. The present sign is optional.</p>
@@ -153,6 +155,17 @@ export function ScriptKey({ onTry }) {
       <h2 class="key-heading">Alphabet</h2>
       <div class="alphabet-grid">
         {[...alphabet].map((letter) => <div class="alphabet-cell" key={letter}><Script>{letter}</Script><span>{letter}</span></div>)}
+      </div>
+      <h2 class="key-heading">Repeat mark</h2>
+      <p class="key-description">Add one tick for each extra copy of the preceding letter. In <code>avii</code>, one tick stands in for the second <code>i</code>.</p>
+      <p class="script-example">
+        <span class="script" aria-hidden="true">{repeatMark}</span><span>Repeat</span>
+        <Script>avii</Script><span>avii · tomorrow</span>
+      </p>
+      <h2 class="key-heading">Numerals</h2>
+      <p class="key-description">Zero is a diamond. The higher bar carries strokes worth one each. A second bar adds five. Read multi-digit numbers in decimal order.</p>
+      <div class="alphabet-grid">
+        {[...digits].map((digit) => <div class="alphabet-cell" key={digit}><Script>{digit}</Script><span>{digit} · {numberWords[Number(digit)]}</span></div>)}
       </div>
       <p class="key-description">You can paste glyphs into this app’s translator or use the glyph keyboard. Latin spelling works in any app.</p>
       <a class="text-link" href="#learn">Start the first lesson <Icon name="arrow" size={16} /></a>

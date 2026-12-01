@@ -320,6 +320,8 @@
 .time-sign > span:last-child, .alphabet-cell > span:last-child { font: .83rem/1.6 var(--mono); color: #6f6074; }
 .alphabet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(75px, 1fr)); gap: 6px; margin: 10px 0 16px; }
 .alphabet-cell .script { color: #623c62; font-size: 4.1rem; line-height: 1.22; }
+.script-example { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 18px; font: .85rem/1.5 var(--mono); color: var(--muted); }
+.script-example .script { color: #623c62; font-size: 2.45rem; line-height: 1.1; }
 
 @media (max-width: 880px) {
   .shell { width: calc(100% - 42px); }
