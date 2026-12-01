@@ -359,11 +359,18 @@ function join(...words) {
 
 export function translate(input, direction) {
   const source = direction === 'to-time' ? 'english' : 'time'
-  const plain = source === 'time' ? fromScript(input) : input
+  const plain = source === 'time'
+    ? fromScript(input.replace(/([a-z\uE000-\uE019])(['’′\uE023]+)/gi, (_, letter, ticks) =>
+        letter.repeat(1 + ticks.length),
+      ))
+    : input
+  const originalLines = input.trim().split('\n')
   const issues = []
-  const output = plain.trim().split('\n').map((line) => {
+  const output = plain.trim().split('\n').map((line, index) => {
     const words = tokenize(line, source)
     const sentences = []
+    let originalSentences
+    let sentenceIndex = 0
     let start = 0
     for (let end = 0; end <= words.length; end++) {
       const punctuation = words[end] ?? ''
@@ -375,12 +382,24 @@ export function translate(input, direction) {
         const capitalizeEnglish = source === 'time' && (part.length > 1 || punctuation)
         sentences.push((capitalizeEnglish ? capitalize(result) : result) + punctuation)
       } else {
-        const excerpt = part.join(' ').slice(0, 100) || punctuation
+        // Quote the source rather than inserting spaces between parser tokens.
+        originalSentences ??= originalLines[index].match(
+          /(?:[0-9\uE030-\uE039]\.[0-9\uE030-\uE039]+|[^.?!;])+[.?!;]?|[.?!;]/g,
+        ) ?? []
+        const excerpt = originalSentences[sentenceIndex]?.trim().slice(0, 100) || punctuation
         issues.push(excerpt)
       }
+      sentenceIndex++
       start = end + 1
     }
     return sentences.join(' ')
   })
   return { text: issues.length ? '' : output.join('\n'), issues }
+}
+
+export function suggestRepeatSpelling(input) {
+  const candidate = input.replace(/([a-z\uE000-\uE019])((?:[ \t\u00A0]*['’′\uE023])+)/gi,
+    (_, letter, ticks) => letter + ticks.replace(/\s/g, ''),
+  )
+  return candidate !== input && translate(candidate, 'to-english').text ? candidate : null
 }

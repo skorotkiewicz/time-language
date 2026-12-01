@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { translate } from '../src/language.js'
+import { suggestRepeatSpelling, translate } from '../src/language.js'
 import { toScript, fromScript } from '../src/script.js'
 
 const pairs = [
@@ -143,4 +143,14 @@ test('digit glyphs have separate encodings and stand in for spelled numerals', (
   assert.equal(toScript('dekai'), toScript('10'))
   assert.equal(fromScript(toScript('za tri')), 'za tri')
   assert.equal(translate(toScript('mi hal tri toma-i.'), 'to-english').text, 'I have 3 books.')
+})
+
+test('suggests a valid attached tick for a stray space', () => {
+  assert.deepEqual(translate("avi '", 'to-english').issues, ["avi '"])
+  assert.equal(suggestRepeatSpelling("avi '"), "avi'")
+  assert.equal(suggestRepeatSpelling('avi ′'), 'avi′')
+  assert.equal(suggestRepeatSpelling("mi sir za an 'a."), "mi sir za an'a.")
+  assert.equal(suggestRepeatSpelling("avi'"), null)
+  assert.equal(suggestRepeatSpelling("invalid '"), null)
+  assert.equal(suggestRepeatSpelling("avi\n'"), null)
 })

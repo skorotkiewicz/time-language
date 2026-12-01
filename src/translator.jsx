@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { examples } from './content.js'
 import { Icon } from './icons.jsx'
-import { translate } from './language.js'
+import { suggestRepeatSpelling, translate } from './language.js'
 import { requestModelTranslation } from './model-client.js'
 import { alphabet, digits, repeatMark, timeSigns, toScript } from './script.js'
 
@@ -62,6 +62,7 @@ export function Translator({ request, active = true }) {
   const toTime = direction === 'to-time'
   const input = drafts[direction]
   const ruleResult = useMemo(() => translate(input, direction), [input, direction])
+  const repeatSuggestion = !toTime && ruleResult.issues.length ? suggestRepeatSpelling(input) : null
   const modelInput = active && toTime && ruleResult.issues.length ? input : ''
   const attempt = modelInput && modelAttempt?.input === modelInput ? modelAttempt : null
   const modelResult = attempt?.translation
@@ -174,7 +175,11 @@ export function Translator({ request, active = true }) {
                 : result.issues.length > 0
                 ? <div class="translation-error">
                     <Icon name="info" size={19} />
-                    <div><strong>Couldn’t translate this yet</strong><p>Check “{result.issues[0]}” against the <a href="#learn">grammar</a> and <a href="#lexicon">lexicon</a>.</p></div>
+                    <div>
+                      <strong>Couldn’t translate this yet</strong>
+                      <p>Check “{result.issues[0]}” against the <a href="#learn">grammar</a> and <a href="#lexicon">lexicon</a>.</p>
+                      {repeatSuggestion && <p>Did you mean <code>{repeatSuggestion}</code>?</p>}
+                    </div>
                   </div>
                 : output
                   ? <><div class={showScript ? 'script-result' : 'plain-result'}>{showScript ? <Script>{result.text}</Script> : output}</div>
