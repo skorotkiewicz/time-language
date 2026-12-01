@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { examples } from './content.js'
 import { Icon } from './icons.jsx'
 import { translate } from './language.js'
+import { requestModelTranslation } from './model-client.js'
 import { alphabet, timeSigns, toScript } from './script.js'
 
 const maxLength = 1000
@@ -45,21 +46,41 @@ async function copyText(value) {
   }
 }
 
-export function Translator({ request }) {
+export function Translator({ request, active = true }) {
   const [direction, setDirection] = useState('to-time')
   const [drafts, setDrafts] = useState({ 'to-time': examples[0], 'to-english': '' })
   const [format, setFormat] = useState('script')
   const [keyboard, setKeyboard] = useState(false)
   const [copyStatus, setCopyStatus] = useState('')
+  const [modelAttempt, setModelAttempt] = useState(null)
   const inputRef = useRef(null)
   const timer = useRef(null)
   const toTime = direction === 'to-time'
   const input = drafts[direction]
-  const result = useMemo(() => translate(input, direction), [input, direction])
+  const ruleResult = useMemo(() => translate(input, direction), [input, direction])
+  const modelInput = active && toTime && ruleResult.issues.length ? input : ''
+  const attempt = modelInput && modelAttempt?.input === modelInput ? modelAttempt : null
+  const modelResult = attempt?.translation
+  const result = modelResult ? { text: modelResult.text, issues: [] } : ruleResult
   const showScript = toTime && format === 'script'
   const output = showScript ? toScript(result.text) : result.text
   const englishLabel = <div class="language-label"><span class="language-tag">EN</span>English</div>
   const timeLabel = <div class="language-label"><span class="language-tag time-tag"><Icon name="mark" size={17} /></span>Time Language</div>
+
+  useEffect(() => {
+    setModelAttempt(null)
+    if (!modelInput) return
+    const controller = new AbortController()
+    const timeout = window.setTimeout(async () => {
+      setModelAttempt({ input: modelInput, pending: true })
+      const translation = await requestModelTranslation(modelInput, controller.signal)
+      if (!controller.signal.aborted) setModelAttempt({ input: modelInput, translation })
+    }, 500)
+    return () => {
+      window.clearTimeout(timeout)
+      controller.abort()
+    }
+  }, [modelInput])
 
   useEffect(() => {
     if (!request) return
@@ -144,14 +165,17 @@ export function Translator({ request }) {
           </div>
           <div class="translation-pane output-pane">
             <div class="output-content" aria-live="polite">
-              {result.issues.length > 0
+              {attempt?.pending
+                ? <p class="placeholder">Checking the local model…</p>
+                : result.issues.length > 0
                 ? <div class="translation-error">
                     <Icon name="info" size={19} />
                     <div><strong>Couldn’t translate this yet</strong><p>Check “{result.issues[0]}” against the <a href="#learn">grammar</a> and <a href="#lexicon">lexicon</a>.</p></div>
                   </div>
                 : output
                   ? <><div class={showScript ? 'script-result' : 'plain-result'}>{showScript ? <Script>{result.text}</Script> : output}</div>
-                      {showScript && <div class="roman-result">{result.text}</div>}</>
+                      {showScript && <div class="roman-result">{result.text}</div>}
+                      {modelResult?.approximate && <p class="roman-result">Approximate translation</p>}</>
                   : <p class="placeholder">Your translation appears here.</p>}
             </div>
             <div class="pane-tools">

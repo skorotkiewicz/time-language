@@ -34,8 +34,50 @@ Follow this order when the clause uses all its parts.
 
 The translator covers this grammar and the built-in lexicon. It returns an error for unsupported vocabulary and sentence patterns. Try **The timeline is malleable.**, which translates as `li linora sil fexa.`.
 
+## Train a semantic translator
+
+Open the [checked-in notebook](ml/time-language-lora.ipynb) in Colab and select a GPU runtime. To regenerate it, run `python scripts/build-colab-notebook.py` from the repository root. The notebook starts from pretrained Qwen3-0.6B weights and trains a fresh LoRA adapter. For a smaller comparison, it also supports Qwen2.5-0.5B-Instruct.
+
+The model rewrites English into wording the current translator supports. For example, “Yesterday, we recalled the past” becomes “We remembered the past yesterday.” The existing translator then produces `esh ni mer li esha eshi.` The model can also return `UNSUPPORTED` when the vocabulary or grammar cannot express the source meaning.
+
+The notebook trains strict and gist rewriting with separate prompts and reports scores for each. Gist mode allows approximate wording when the grammar cannot express all the details. The local CLI retries with the gist prompt when a strict rewrite fails and labels approximate results. Use `--strict` to skip that retry.
+
+The notebook builds train, validation, and test JSONL files, compares the rules and both model versions on held-out examples, and downloads a ZIP with the adapter, tokenizer, both prompts, data, and scores. The prepared data can also be downloaded before training.
+
+The generator embeds the current grammar, lexicon, and [dataset generator](ml/prepare-dataset.mjs), so the notebook runs as a single file. Rerun the same command after changing those sources. To inspect the generated data locally, run `node ml/prepare-dataset.mjs > time-language-data.json`.
+
+## Use the local model in the web app
+
+In the Python environment used for the LoRA CLI, install `fastapi` and `uvicorn` if needed. Start the server from the repo root.
+
+```sh
+python scripts/serve-api.py
+```
+
+In another terminal, run `bun run dev` and open the URL Vite prints. The web app tries its grammar first. For English it cannot parse, it checks the local API and shows a model translation if one is available. The grammar handles both directions when the model server is offline. Gist translations are labeled approximate.
+
+The server loads the base from `ml/data-3-0.6b` and the extracted training bundle from `ml/time-language-lora`. Use `--base` and `--run` for other locations. The default API base URL is `http://127.0.0.1:8000/v1` and the model ID is `time-language`. It supports model discovery and non-streaming text chat completions. A completion translates the latest user message into Time Language.
+
+```sh
+curl http://127.0.0.1:8000/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"time-language","messages":[{"role":"user","content":"I think we need to go shoping"}]}'
+```
+
+If you change the API port with `--port`, set `TIME_LANGUAGE_API_URL` to the corresponding server origin when launching Vite.
+
 ## Where the dots came from
 
 The two reference images show repeated circles, ticks, and other geometric shapes, with dots both inside and beside them. Cisco's in-story decipherment in “The Flash Reborn” yields a line of English. Sherloque reads another line in “What's Past Is Prologue.” The available references give too few reliable symbol-to-text pairs for a verified glyph key. A dot stack between two shapes could separate them or belong to one of them. The screenshots alone leave that question open. A fan discussion suggested that dots might mark tense. The one-, two-, and three-dot assignments in this app are original. [The Flash Reborn transcript](https://www.springfieldspringfield.co.uk/view_episode_scripts.php?episode=s04e01&tv-show=the-flash-2014) · [What's Past Is Prologue recap](https://comicbook.com/dc/news/the-flash-episode-100-whats-past-is-prologue-ending-thawne-nora/) · [Fan discussion](https://www.reddit.com/r/FlashTV/comments/bqf2ra/speed_force_runes_language/)
 
 The script font can be rebuilt with `python scripts/build-script-font.py` using FontTools with WOFF2 support.
+
+```sh
+python -m venv .venv
+source .venv/bin/activate
+pip install torch transformers fastapi uvicorn pydantic peft --extra-index-url https://download.pytorch.org/whl/cpu
+python scripts/translate-with-lora.py "Yesterday, we recalled the past."
+
+python scripts/serve-api.py --host 0.0.0.0 --port 8080
+TIME_LANGUAGE_API_URL=http://127.0.0.1:8080 bun run dev
+```

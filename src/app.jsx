@@ -89,7 +89,7 @@ export function App() {
       <main class="shell main-content" id="main-content" tabIndex={-1}>
         <div hidden={page !== 'translate'}>
           <Hero />
-          <Translator request={request} />
+          <Translator request={request} active={page === 'translate'} />
           <ReferenceLinks />
         </div>
         {page === 'learn' && <Learn onTry={tryInTranslator} />}
