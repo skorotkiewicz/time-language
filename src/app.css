@@ -285,7 +285,7 @@
 .lesson-examples { display: grid; gap: 5px; margin-block: 18px; }
 .lesson-examples button { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: center; gap: 0 10px; width: 100%; text-align: left; padding: 6px 11px; border: 1px solid #ede2ec; border-radius: 8px; background: #faf5f9; }
 .lesson-examples button:hover { border-color: #d4b8d1; }
-.lesson-examples .script { font-size: 1.65rem; color: #673f65; grid-column: 1; overflow-wrap: anywhere; }
+.lesson-examples .script { font-size: 2.7rem; color: #673f65; grid-column: 1; overflow-wrap: anywhere; }
 .example-latin { font: .73rem/1.4 var(--mono); color: #68566c; overflow-wrap: anywhere; }
 .example-english { grid-column: 2; grid-row: span 2 / 3; color: #433747; font-size: .875rem; }
 .quiz { padding-top: 13px; border-top: 1px solid var(--line); }
@@ -307,7 +307,7 @@
 .lexicon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 245px), 1fr)); gap: 8px; }
 .word-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; align-items: center; text-align: left; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
 .word-card:hover { border-color: #d7bcd1; background: #fcf5fa; }
-.word-card .script { grid-column: 1 / -1; color: #663d64; font-size: 1.7rem; line-height: 1; overflow-wrap: anywhere; }
+.word-card .script { grid-column: 1 / -1; color: #663d64; font-size: 3.1rem; line-height: 1; overflow-wrap: anywhere; }
 .word-details { display: flex; gap: 5px 8px; flex-wrap: wrap; align-items: baseline; font-size: .84rem; }
 .word-details span { color: var(--muted); }
 .word-type { font-size: .71rem; color: #75617a; }
@@ -319,7 +319,7 @@
 .time-sign .script { color: #874b71; font-size: 3.65rem; line-height: 1.05; }
 .time-sign > span:last-child, .alphabet-cell > span:last-child { font: .83rem/1.6 var(--mono); color: #6f6074; }
 .alphabet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(75px, 1fr)); gap: 6px; margin: 10px 0 16px; }
-.alphabet-cell .script { color: #623c62; font-size: 2.1rem; line-height: 1.22; }
+.alphabet-cell .script { color: #623c62; font-size: 4.1rem; line-height: 1.22; }
 
 @media (max-width: 880px) {
   .shell { width: calc(100% - 42px); }
