@@ -9,7 +9,7 @@ export const examples = [
 export const lessons = [
   {
     title: 'Read the script',
-    intro: 'Read from left to right. Spaces separate words. Most glyphs write one letter, so you can switch between the script and Latin spelling as you practice.',
+    intro: 'Read from left to right. Spaces separate words. Most glyphs write one letter. A repeat tick adds another copy of the letter before it.',
     notes: [
       'Vowels have steady sounds. Say a as in father, e as in bed, i as in machine, o as in go, and u as in rule.',
       'Say sh as in ship. In borrowed names, use the usual pronunciation of the name.',
@@ -54,7 +54,7 @@ export const lessons = [
       'Place words such as in or kun (“with”) and their noun phrases after the main verb and its object.',
       'Write a name with za followed by its Latin spelling. In the English translator, prefix a single name with @.',
     ],
-    examples: [['tri sela-i nova', 'Three new words'], ['mi-s doma', 'My house'], ['mi gan kun za alex.', 'I go with @Alex.']],
+    examples: [['tri sela-i nova', '3 new words'], ['mi-s doma', 'My house'], ['mi gan kun za alex.', 'I go with @Alex.']],
     quiz: { prompt: 'Where does nova (“new”) go in “three new words”?', choices: ['After the noun', 'Before the number', 'Between the number and the noun'], answer: 0 },
   },
   {

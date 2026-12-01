@@ -9,7 +9,7 @@ const pairs = [
   ['We remember the past.', 'ni mer li esha.'],
   ['Did you hear me?', 'esh ti lun mi ka?'],
   ['She did not find the old book.', 'esh se na fen li toma sen.'],
-  ['They are writing three new words.', 've dur tek tri sela-i nova.'],
+  ['They are writing three new words.', 've dur tek tri sela-i nova.', 'They are writing 3 new words.'],
   ['The children were not running.', 'esh li lina-i na dur rik.'],
   ['Will our friends come home?', 'avi ni-s nara-i ven domi ka?'],
   ['She is ready.', 'se sil vesa.'],
@@ -25,14 +25,14 @@ const pairs = [
 ]
 
 test('taught phrases round-trip through both writing systems', () => {
-  for (const [english, roman] of pairs) {
+  for (const [english, roman, scriptEnglish = english] of pairs) {
     const forward = translate(english, 'to-time')
     assert.deepEqual(forward.issues, [], english)
     assert.equal(forward.text, roman, english)
-    for (const input of [roman, toScript(roman)]) {
+    for (const [input, expected] of [[roman, english], [toScript(roman), scriptEnglish]]) {
       const reverse = translate(input, 'to-english')
       assert.deepEqual(reverse.issues, [], roman)
-      assert.equal(reverse.text, english)
+      assert.equal(reverse.text, expected)
     }
   }
 })
@@ -118,4 +118,29 @@ test('all examples and lesson phrases can be opened in the translator', async ()
       assert.equal(translate(toScript(time), 'to-english').text.toLowerCase(), english.toLowerCase(), time)
     }
   }
+})
+
+test('repeat ticks expand only letters and accept the old expanded spelling', () => {
+  const letter = toScript('i')
+  const doubled = toScript('ii')
+  const tick = doubled.at(-1)
+  assert.ok(tick !== letter, 'doubled letters use a dedicated repeat mark')
+  assert.equal(toScript('avii'), toScript('a') + toScript('v') + letter + tick)
+  assert.equal(fromScript(toScript('iii')), 'iii')
+  assert.equal(fromScript(letter.repeat(2)), 'ii')
+  assert.equal(fromScript(tick), tick)
+  assert.equal(translate(toScript('avii'), 'to-english').text, 'tomorrow')
+})
+
+test('digit glyphs have separate encodings and stand in for spelled numerals', () => {
+  const digits = '0123456789'
+  const encoded = toScript(digits)
+  assert.notEqual(encoded, digits)
+  assert.equal(new Set(encoded).size, 10)
+  assert.equal(fromScript(encoded), digits)
+  assert.equal(fromScript(toScript('12.50')), '12.50')
+  assert.equal(toScript('tri'), toScript('3'))
+  assert.equal(toScript('dekai'), toScript('10'))
+  assert.equal(fromScript(toScript('za tri')), 'za tri')
+  assert.equal(translate(toScript('mi hal tri toma-i.'), 'to-english').text, 'I have 3 books.')
 })

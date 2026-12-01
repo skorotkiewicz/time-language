@@ -3,7 +3,7 @@ import { examples } from './content.js'
 import { Icon } from './icons.jsx'
 import { translate } from './language.js'
 import { requestModelTranslation } from './model-client.js'
-import { alphabet, timeSigns, toScript } from './script.js'
+import { alphabet, digits, repeatMark, timeSigns, toScript } from './script.js'
 
 const maxLength = 1000
 
@@ -14,12 +14,16 @@ export function Script({ children, class: className = '' }) {
 function GlyphKeyboard({ onInsert }) {
   return (
     <div class="glyph-keyboard" id="glyph-keyboard" aria-label="Time script keyboard">
-      {[...timeSigns.map(({ word }) => word), ...alphabet].map((letter) => (
+      {[...timeSigns.map(({ word }) => word), ...alphabet, ...digits].map((letter) => (
         <button key={letter} type="button" class="key" onClick={() => onInsert(toScript(letter))}>
           <span class="script" aria-hidden="true">{toScript(letter)}</span>
           <span>{letter}</span>
         </button>
       ))}
+      <button type="button" class="key" onClick={() => onInsert(repeatMark)}>
+        <span class="script" aria-hidden="true">{repeatMark}</span>
+        <span>Repeat</span>
+      </button>
       <button type="button" class="key space-key" onClick={() => onInsert(' ')}>Space</button>
     </div>
   )

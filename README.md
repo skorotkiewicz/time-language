@@ -6,7 +6,11 @@ Run `bun install` and `bun run dev` to open the app locally. Use `bun run test` 
 
 ## Read and write
 
-Read from left to right with spaces between words. The script uses an original glyph for each Latin letter and a single dotted glyph for each time marker. Digits and punctuation use their usual forms. You can paste script text into the translator or enter it with the glyph keyboard. Latin spelling is the portable form because the glyphs need the bundled Time Script font to display.
+Read from left to right with spaces between words. The script uses an original glyph for each Latin letter and a single dotted glyph for each time marker. Add one repeat tick per extra copy of a letter. For example, `avii` ends with the glyph for `i` and one tick. The translator also reads the older spelling with both `i` glyphs.
+
+The script has ten decimal numeral glyphs. Zero is a diamond. An upright stroke adds one and a second horizontal bar adds five, a pattern inspired by the additive use of five in Toki Pona. A number word such as `tri` (three) and the digit `3` share a glyph. Translating from glyphs renders the quantity as digits. Punctuation and decimal points keep their usual forms. [Toki Pona on numbers](https://tokipona.org/clarifying)
+
+You can paste script text into the translator or enter it with the glyph keyboard. Latin spelling is the portable form because the glyphs need the bundled Time Script font to display.
 
 | Time | Marker | Dots | Example |
 | --- | --- | --- | --- |

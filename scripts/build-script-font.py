@@ -118,6 +118,19 @@ def make_glyph(shapes):
     return pen.glyph()
 
 
+def numeral_shapes(value):
+    if value == 0:
+        return [stroke((315, 527), (444, 400), (315, 273), (186, 400), (315, 527))]
+    shapes = [stroke((120, 330), (510, 330))]
+    if value >= 5:
+        shapes.append(stroke((120, 225), (510, 225)))
+    count = value % 5
+    for i in range(count):
+        x = 315 + (2 * i - count + 1) * 46
+        shapes.append(stroke((x, 330), (x, 540)))
+    return shapes
+
+
 def main():
     glyphs = {'.notdef': make_glyph([])}
     widths = {'.notdef': (640, 0)}
@@ -133,6 +146,15 @@ def main():
         widths[word] = (592 + 95 * i, 0)
         codepoints[0xE020 + i] = word
 
+    glyphs['repeat'] = make_glyph([stroke((75, 540), (121, 606), (134, 656))])
+    widths['repeat'] = (215, 0)
+    codepoints[0xE023] = 'repeat'
+    for value in range(10):
+        name = f'digit{value}'
+        glyphs[name] = make_glyph(numeral_shapes(value))
+        widths[name] = (630, 0)
+        codepoints[0xE030 + value] = name
+
     builder = FontBuilder(1000, isTTF=True)
     builder.setupGlyphOrder(list(glyphs))
     builder.setupCharacterMap(codepoints)
@@ -145,10 +167,10 @@ def main():
     builder.setupNameTable({
         'familyName': 'Time Script',
         'styleName': 'Regular',
-        'uniqueFontIdentifier': 'TimeScript-Regular-1.0',
+        'uniqueFontIdentifier': 'TimeScript-Regular-1.1',
         'fullName': 'Time Script Regular',
         'psName': 'TimeScript-Regular',
-        'version': 'Version 1.0',
+        'version': 'Version 1.1',
     })
     builder.setupOS2(sTypoAscender=800, sTypoDescender=-200, usWinAscent=800, usWinDescent=200)
     builder.setupPost()
