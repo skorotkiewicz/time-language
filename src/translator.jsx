@@ -3,7 +3,7 @@ import { examples } from './content.js'
 import { Icon } from './icons.jsx'
 import { suggestRepeatSpelling, translate } from './language.js'
 import { requestModelTranslation } from './model-client.js'
-import { alphabet, digits, repeatMark, timeSigns, toScript } from './script.js'
+import { alphabet, digits, fromScript, repeatMark, timeSigns, toScript } from './script.js'
 
 const maxLength = 1000
 
@@ -61,6 +61,7 @@ export function Translator({ request, active = true }) {
   const timer = useRef(null)
   const toTime = direction === 'to-time'
   const input = drafts[direction]
+  const timeInputClass = fromScript(input) === input ? 'time-input' : 'time-input glyph-input'
   const ruleResult = useMemo(() => translate(input, direction), [input, direction])
   const repeatSuggestion = !toTime && ruleResult.issues.length ? suggestRepeatSpelling(input) : null
   const modelInput = active && toTime && ruleResult.issues.length ? input : ''
@@ -158,7 +159,7 @@ export function Translator({ request, active = true }) {
             <textarea id="translator-input" ref={inputRef} value={input} onInput={(event) => changeInput(event.currentTarget.value)}
               placeholder={toTime ? 'Enter English text…' : 'Enter Latin spelling or Time glyphs…'} maxLength={maxLength}
               onKeyDown={(event) => { if (event.key === 'Escape' && keyboard) setKeyboard(false) }}
-              class={toTime ? '' : 'time-input'} spellcheck={toTime} autoCapitalize={toTime ? 'sentences' : 'none'} />
+              class={toTime ? '' : timeInputClass} spellcheck={toTime} autoCapitalize={toTime ? 'sentences' : 'none'} />
             <div class="pane-tools">
               {toTime
                 ? <span class="char-count">{input.length} / {maxLength}</span>

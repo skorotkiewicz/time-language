@@ -3,6 +3,7 @@
 from math import hypot
 from pathlib import Path
 
+from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.cu2quPen import Cu2QuPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
@@ -167,13 +168,23 @@ def main():
     builder.setupNameTable({
         'familyName': 'Time Script',
         'styleName': 'Regular',
-        'uniqueFontIdentifier': 'TimeScript-Regular-1.1',
+        'uniqueFontIdentifier': 'TimeScript-Regular-1.2',
         'fullName': 'Time Script Regular',
         'psName': 'TimeScript-Regular',
-        'version': 'Version 1.1',
+        'version': 'Version 1.2',
     })
     builder.setupOS2(sTypoAscender=800, sTypoDescender=-200, usWinAscent=800, usWinDescent=200)
     builder.setupPost()
+    # Opt-in placement for text fields, whose caret follows the line metrics.
+    script_glyphs = ' '.join(codepoints.values())
+    addOpenTypeFeaturesFromString(builder.font, f"""
+        languagesystem DFLT dflt;
+        languagesystem latn dflt;
+        @TimeScript = [{script_glyphs}];
+        feature ss01 {{
+            pos @TimeScript <0 -125 0 0>;
+        }} ss01;
+    """)
     builder.font.flavor = 'woff2'
     builder.save(Path(__file__).resolve().parents[1] / 'public/fonts/time-script.woff2')
 

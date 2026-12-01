@@ -189,6 +189,11 @@
   font-size: 1.28rem;
 }
 .input-pane textarea:focus-visible { outline: 1px dashed #aa7a9c; outline-offset: 3px; border-radius: 3px; }
+.input-pane textarea.glyph-input {
+  font-family: 'Time Script Input', system-ui, sans-serif;
+  font-size: 1.55rem;
+  font-feature-settings: "ss01";
+}
 .input-pane textarea::placeholder, .placeholder { color: #736778; font-size: 1rem; }
 .pane-tools { display: flex; min-height: 32px; gap: 8px; align-items: center; padding-top: 4px; }
 .char-count { color: #6f6571; font: .73rem var(--mono); letter-spacing: -.03em; }
@@ -359,6 +364,7 @@
   .translation-pane { min-height: 132px; }
   .input-pane, .output-pane { padding: 8px 10px 7px; }
   .input-pane textarea { min-height: 76px; font-size: 1.1rem; }
+  .input-pane textarea.glyph-input { font-size: 1.4rem; }
   .output-pane { border-left: 0; border-top: 1px solid #e9e0e8; border-radius: 0 0 13px 13px; }
   .output-content { min-height: 73px; }
   .example-strip { flex-direction: column; gap: 6px; }

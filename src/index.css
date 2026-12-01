@@ -6,6 +6,17 @@
 }
 
 @font-face {
+  font-family: 'Time Script Input';
+  src: url('/fonts/time-script.woff2') format('woff2');
+  font-display: swap;
+  unicode-range: U+E000-E019, U+E020-E023, U+E030-E039;
+  size-adjust: 155%;
+  ascent-override: 65%;
+  descent-override: 10%;
+  line-gap-override: 0%;
+}
+
+@font-face {
   font-family: 'Time Display';
   src: url('/fonts/display.woff2') format('woff2');
   font-display: swap;
