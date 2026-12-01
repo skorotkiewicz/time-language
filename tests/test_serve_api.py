@@ -1,6 +1,7 @@
 from pathlib import Path
 import runpy
 import sys
+from tempfile import TemporaryDirectory
 import unittest
 
 from fastapi.testclient import TestClient
@@ -61,3 +62,21 @@ class ApiTest(unittest.TestCase):
             response = self.completions(messages=messages)
             self.assertEqual(response.status_code, 400)
             self.assertEqual(response.json()["error"]["type"], "invalid_request_error")
+
+
+class FrontendTest(unittest.TestCase):
+    def test_serves_github_pages_build_and_api_together(self):
+        asset_url = "/time-language/assets/index.js"
+        html = f'<script type="module" src="{asset_url}"></script>'
+        with TemporaryDirectory() as dist:
+            frontend = Path(dist)
+            (frontend / "index.html").write_text(html, encoding="utf-8")
+            (frontend / "assets").mkdir()
+            (frontend / "assets" / "index.js").write_text("export {}", encoding="utf-8")
+
+            with TestClient(server["create_app"](object, frontend=frontend)) as client:
+                self.assertEqual(client.get("/").text, html)
+                asset = client.get(asset_url)
+                self.assertEqual(asset.status_code, 200)
+                self.assertEqual(asset.text, "export {}")
+                self.assertEqual(client.get("/v1/models").json()["data"][0]["id"], "time-language")

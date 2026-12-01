@@ -105,7 +105,11 @@ def create_app(load_model=LocalTranslator, *, frontend=None):
         }
 
     if frontend is not None and (frontend / "index.html").is_file():
-        app.mount("/", StaticFiles(directory=frontend, html=True), name="frontend")
+        # app.mount("/", StaticFiles(directory=frontend, html=True), name="frontend")
+        static = StaticFiles(directory=frontend, html=True)
+        # Vite builds for the GitHub Pages project path.
+        app.mount("/time-language", static, name="frontend-pages")
+        app.mount("/", static, name="frontend")
 
     return app
 
